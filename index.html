@@ -232,20 +232,47 @@
                     </div>
 
                     <!-- Scenario Buttons -->
-                    <div class="space-y-2">
-                        <p class="text-xs font-bold text-slate-400 uppercase">Preset Scenarios</p>
-                        <div class="grid grid-cols-2 gap-2">
-                            <button onclick="setScenario(5000, 10, 5)" class="px-3 py-2 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded transition-colors text-left">
-                                <strong>High Volume</strong><br>Retail Store
+                    <div class="space-y-3">
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Preset Scenarios</p>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button onclick="setScenario(5000, 10, 5)" class="group flex items-center p-3 bg-white border border-slate-200 rounded-xl hover:border-indigo-500 hover:shadow-md hover:-translate-y-0.5 transition-all text-left">
+                                <div class="h-8 w-8 rounded-lg bg-indigo-50 text-xl flex items-center justify-center mr-3 group-hover:scale-110 transition-transform">
+                                    🛒
+                                </div>
+                                <div>
+                                    <div class="font-bold text-slate-800 text-xs">High Volume</div>
+                                    <div class="text-[10px] text-slate-500">Retail Store</div>
+                                </div>
                             </button>
-                            <button onclick="setScenario(500, 150, 1)" class="px-3 py-2 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded transition-colors text-left">
-                                <strong>High Shipping</strong><br>Imported Goods
+                            
+                            <button onclick="setScenario(500, 150, 1)" class="group flex items-center p-3 bg-white border border-slate-200 rounded-xl hover:border-blue-500 hover:shadow-md hover:-translate-y-0.5 transition-all text-left">
+                                <div class="h-8 w-8 rounded-lg bg-blue-50 text-xl flex items-center justify-center mr-3 group-hover:scale-110 transition-transform">
+                                    🚢
+                                </div>
+                                <div>
+                                    <div class="font-bold text-slate-800 text-xs">High Shipping</div>
+                                    <div class="text-[10px] text-slate-500">Imported Goods</div>
+                                </div>
                             </button>
-                            <button onclick="setScenario(2000, 20, 8)" class="px-3 py-2 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded transition-colors text-left">
-                                <strong>Expensive Storage</strong><br>Frozen Goods
+                            
+                            <button onclick="setScenario(2000, 20, 8)" class="group flex items-center p-3 bg-white border border-slate-200 rounded-xl hover:border-cyan-500 hover:shadow-md hover:-translate-y-0.5 transition-all text-left">
+                                <div class="h-8 w-8 rounded-lg bg-cyan-50 text-xl flex items-center justify-center mr-3 group-hover:scale-110 transition-transform">
+                                    ❄️
+                                </div>
+                                <div>
+                                    <div class="font-bold text-slate-800 text-xs">Exp. Storage</div>
+                                    <div class="text-[10px] text-slate-500">Frozen Goods</div>
+                                </div>
                             </button>
-                            <button onclick="setScenario(1000, 5, 0.5)" class="px-3 py-2 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded transition-colors text-left">
-                                <strong>Cheap Items</strong><br>Nuts & Bolts
+                            
+                            <button onclick="setScenario(1000, 5, 0.5)" class="group flex items-center p-3 bg-white border border-slate-200 rounded-xl hover:border-amber-500 hover:shadow-md hover:-translate-y-0.5 transition-all text-left">
+                                <div class="h-8 w-8 rounded-lg bg-amber-50 text-xl flex items-center justify-center mr-3 group-hover:scale-110 transition-transform">
+                                    🔩
+                                </div>
+                                <div>
+                                    <div class="font-bold text-slate-800 text-xs">Cheap Items</div>
+                                    <div class="text-[10px] text-slate-500">Nuts & Bolts</div>
+                                </div>
                             </button>
                         </div>
                     </div>
