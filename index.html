@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EOQ Master | Economic Order Quantity Interactive</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js for the visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        /* Custom Range Slider Styling */
+        input[type=range] {
+            -webkit-appearance: none; 
+            background: transparent; 
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #4f46e5;
+            cursor: pointer;
+            margin-top: -8px; 
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            transition: transform 0.1s;
+        }
+
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 2px;
+        }
+
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .step-active {
+            border-color: #4f46e5;
+            color: #4f46e5;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-white font-bold">E</div>
+                <h1 class="text-xl font-bold tracking-tight text-slate-800">EOQ <span class="text-indigo-600">Explorer</span></h1>
+            </div>
+            <nav class="hidden md:flex gap-6 text-sm font-medium text-slate-500">
+                <button onclick="goToSection('intro')" id="nav-intro" class="hover:text-indigo-600 transition-colors">Concept</button>
+                <button onclick="goToSection('variables')" id="nav-variables" class="hover:text-indigo-600 transition-colors">Variables</button>
+                <button onclick="goToSection('simulation')" id="nav-simulation" class="hover:text-indigo-600 transition-colors">Simulation</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-6xl mx-auto px-4 py-8 w-full">
+        
+        <!-- SECTION 1: INTRO -->
+        <section id="section-intro" class="fade-in max-w-3xl mx-auto">
+            <div class="text-center mb-12">
+                <span class="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wide">Inventory Management 101</span>
+                <h2 class="text-4xl font-bold mt-4 mb-6 text-slate-900">How much should we order?</h2>
+                <p class="text-lg text-slate-600 leading-relaxed">
+                    Imagine you run a sneaker shop. Order too many shoes, and your warehouse overflows (expensive!). Order too few, and you're constantly paying shipping fees for small batches (also expensive!).
+                </p>
+                <div class="mt-8 p-6 bg-white border border-slate-200 rounded-2xl shadow-sm">
+                    <p class="font-medium text-slate-800 mb-2">The Economic Order Quantity (EOQ) is the "Goldilocks" number:</p>
+                    <p class="text-slate-500">It's the exact order size that minimizes your <strong>Total Inventory Costs</strong>.</p>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-xl border border-slate-200 card-hover transition-all cursor-pointer" onclick="goToSection('variables')">
+                    <div class="h-10 w-10 bg-red-100 rounded-full flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">The Tension</h3>
+                    <p class="text-slate-500 text-sm">High stock levels vs. frequent ordering. Discover the variables that control this balance.</p>
+                </div>
+                <div class="bg-gradient-to-br from-indigo-600 to-indigo-700 p-6 rounded-xl shadow-lg card-hover transition-all cursor-pointer text-white" onclick="goToSection('simulation')">
+                    <div class="h-10 w-10 bg-white/20 rounded-full flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">Try the Simulator</h3>
+                    <p class="text-indigo-100 text-sm">Jump straight into the calculator and see the math in action.</p>
+                </div>
+            </div>
+            
+            <div class="mt-12 text-center">
+                <button onclick="goToSection('variables')" class="px-6 py-3 bg-slate-900 text-white rounded-lg font-medium hover:bg-slate-800 transition-colors">Start Learning &rarr;</button>
+            </div>
+        </section>
+
+        <!-- SECTION 2: VARIABLES -->
+        <section id="section-variables" class="hidden fade-in max-w-4xl mx-auto">
+            <div class="mb-8">
+                <button onclick="goToSection('intro')" class="text-sm text-slate-500 hover:text-indigo-600 mb-4">&larr; Back to Concept</button>
+                <h2 class="text-3xl font-bold text-slate-900">The Magic Formula</h2>
+                <p class="text-slate-600 mt-2">To calculate EOQ, we need three key pieces of information.</p>
+            </div>
+
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 mb-10 text-center">
+                <div class="text-4xl md:text-5xl font-serif text-slate-800 tracking-wider mb-6">
+                    EOQ = <span class="inline-block relative">
+                        &radic;<span class="border-t-2 border-slate-800 pt-1">
+                            <div class="inline-flex flex-col text-center align-middle mx-2 text-2xl md:text-3xl">
+                                <span class="border-b-2 border-slate-400 pb-1 mb-1">2 &times; D &times; S</span>
+                                <span>H</span>
+                            </div>
+                        </span>
+                    </span>
+                </div>
+                <p class="text-sm text-slate-400">Don't panic! It's simpler than it looks.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- Variable D -->
+                <div class="bg-white p-6 rounded-xl border border-slate-200">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-2xl font-bold text-blue-600">D</span>
+                        <span class="bg-blue-50 text-blue-700 px-2 py-1 rounded text-xs font-bold">DEMAND</span>
+                    </div>
+                    <p class="text-sm text-slate-600 mb-4">How many units do you sell per year?</p>
+                    <div class="text-xs text-slate-400 border-t pt-4">
+                        <strong>High Demand:</strong> Need to order more often or in larger batches.
+                    </div>
+                </div>
+
+                <!-- Variable S -->
+                <div class="bg-white p-6 rounded-xl border border-slate-200">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-2xl font-bold text-orange-600">S</span>
+                        <span class="bg-orange-50 text-orange-700 px-2 py-1 rounded text-xs font-bold">SETUP COST</span>
+                    </div>
+                    <p class="text-sm text-slate-600 mb-4">Cost to place ONE order (shipping, admin, handling).</p>
+                    <div class="text-xs text-slate-400 border-t pt-4">
+                        <strong>High S:</strong> You want to order <em>less frequently</em> (larger batches) to avoid paying this fee.
+                    </div>
+                </div>
+
+                <!-- Variable H -->
+                <div class="bg-white p-6 rounded-xl border border-slate-200">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-2xl font-bold text-emerald-600">H</span>
+                        <span class="bg-emerald-50 text-emerald-700 px-2 py-1 rounded text-xs font-bold">HOLDING COST</span>
+                    </div>
+                    <p class="text-sm text-slate-600 mb-4">Cost to store ONE unit for a year (rent, insurance, spoilage).</p>
+                    <div class="text-xs text-slate-400 border-t pt-4">
+                        <strong>High H:</strong> You want to carry <em>less stock</em> (smaller batches) to save warehouse space.
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-12 text-center">
+                <button onclick="goToSection('simulation')" class="px-6 py-3 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-200">Go to Simulator &rarr;</button>
+            </div>
+        </section>
+
+        <!-- SECTION 3: SIMULATION -->
+        <section id="section-simulation" class="hidden fade-in">
+            <div class="grid lg:grid-cols-12 gap-8 h-full">
+                
+                <!-- Controls Side -->
+                <div class="lg:col-span-4 flex flex-col gap-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900">EOQ Simulator</h2>
+                        <p class="text-slate-500 text-sm">Adjust the sliders to see how costs interact.</p>
+                    </div>
+
+                    <!-- Input Cards -->
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-6">
+                        
+                        <!-- Demand Slider -->
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <label class="text-xs font-bold text-slate-500 uppercase tracking-wide">Annual Demand (D)</label>
+                                <span class="text-sm font-bold text-blue-600" id="val-d">1000</span>
+                            </div>
+                            <input type="range" min="100" max="5000" step="50" value="1000" id="input-d" class="w-full accent-blue-600">
+                        </div>
+
+                        <!-- Setup Cost Slider -->
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <label class="text-xs font-bold text-slate-500 uppercase tracking-wide">Ordering Cost (S)</label>
+                                <span class="text-sm font-bold text-orange-600">$<span id="val-s">20</span></span>
+                            </div>
+                            <input type="range" min="1" max="200" step="1" value="20" id="input-s" class="w-full accent-orange-600">
+                        </div>
+
+                        <!-- Holding Cost Slider -->
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <label class="text-xs font-bold text-slate-500 uppercase tracking-wide">Holding Cost/Unit (H)</label>
+                                <span class="text-sm font-bold text-emerald-600">$<span id="val-h">2.00</span></span>
+                            </div>
+                            <input type="range" min="0.1" max="10" step="0.1" value="2" id="input-h" class="w-full accent-emerald-600">
+                        </div>
+                    </div>
+
+                    <!-- Scenario Buttons -->
+                    <div class="space-y-2">
+                        <p class="text-xs font-bold text-slate-400 uppercase">Preset Scenarios</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="setScenario(5000, 10, 5)" class="px-3 py-2 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded transition-colors text-left">
+                                <strong>High Volume</strong><br>Retail Store
+                            </button>
+                            <button onclick="setScenario(500, 150, 1)" class="px-3 py-2 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded transition-colors text-left">
+                                <strong>High Shipping</strong><br>Imported Goods
+                            </button>
+                            <button onclick="setScenario(2000, 20, 8)" class="px-3 py-2 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded transition-colors text-left">
+                                <strong>Expensive Storage</strong><br>Frozen Goods
+                            </button>
+                            <button onclick="setScenario(1000, 5, 0.5)" class="px-3 py-2 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded transition-colors text-left">
+                                <strong>Cheap Items</strong><br>Nuts & Bolts
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Results Box -->
+                    <div class="bg-slate-900 text-white p-6 rounded-xl shadow-lg mt-auto">
+                        <div class="flex justify-between items-end mb-4">
+                            <div>
+                                <p class="text-slate-400 text-xs uppercase font-bold">Optimal Order Size</p>
+                                <h3 class="text-4xl font-bold text-white mt-1" id="result-eoq">0</h3>
+                                <p class="text-slate-400 text-xs">units per order</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-slate-400 text-xs uppercase font-bold">Total Annual Cost</p>
+                                <h3 class="text-2xl font-bold text-indigo-400 mt-1">$<span id="result-cost">0</span></h3>
+                            </div>
+                        </div>
+                        <div class="h-1 w-full bg-slate-800 rounded overflow-hidden">
+                            <div class="h-full bg-indigo-500 transition-all duration-300" style="width: 100%" id="progress-bar"></div>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-2 text-center" id="result-orders">0 orders per year</p>
+                    </div>
+                </div>
+
+                <!-- Visualization Side -->
+                <div class="lg:col-span-8 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col relative overflow-hidden">
+                    <div class="absolute top-6 right-6 z-10 flex gap-4 text-xs">
+                        <div class="flex items-center gap-1"><div class="w-3 h-3 rounded-full bg-orange-400"></div> Ordering Cost</div>
+                        <div class="flex items-center gap-1"><div class="w-3 h-3 rounded-full bg-emerald-400"></div> Holding Cost</div>
+                        <div class="flex items-center gap-1"><div class="w-3 h-3 rounded-full bg-slate-800"></div> Total Cost</div>
+                    </div>
+                    
+                    <h3 class="text-lg font-bold text-slate-800 mb-4">Cost Trade-off Analysis</h3>
+                    
+                    <div class="flex-grow w-full relative h-[400px]">
+                        <canvas id="eoqChart"></canvas>
+                    </div>
+
+                    <div class="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-sm text-yellow-800 flex gap-3">
+                        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <p id="insight-text">
+                            Notice how the Total Cost curve (Black) is lowest exactly where the Ordering Cost line crosses the Holding Cost line.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 mt-auto py-8">
+        <div class="max-w-6xl mx-auto px-4 text-center text-slate-400 text-sm">
+            <p>&copy; 2023 Business Management Education. Principles of Operations Management.</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- Navigation Logic ---
+        function goToSection(sectionId) {
+            // Hide all sections
+            ['intro', 'variables', 'simulation'].forEach(id => {
+                document.getElementById('section-' + id).classList.add('hidden');
+                const nav = document.getElementById('nav-' + id);
+                if(nav) nav.classList.remove('text-indigo-600', 'font-bold');
+            });
+
+            // Show target section
+            document.getElementById('section-' + sectionId).classList.remove('hidden');
+            
+            // Highlight Nav
+            const nav = document.getElementById('nav-' + sectionId);
+            if(nav) nav.classList.add('text-indigo-600', 'font-bold');
+
+            // Resize chart if simulation is opened
+            if (sectionId === 'simulation') {
+                updateCalculation();
+            }
+        }
+
+        // --- Simulation Logic ---
+
+        const inputs = {
+            d: document.getElementById('input-d'),
+            s: document.getElementById('input-s'),
+            h: document.getElementById('input-h')
+        };
+
+        const displays = {
+            d: document.getElementById('val-d'),
+            s: document.getElementById('val-s'),
+            h: document.getElementById('val-h'),
+            eoq: document.getElementById('result-eoq'),
+            cost: document.getElementById('result-cost'),
+            orders: document.getElementById('result-orders'),
+            insight: document.getElementById('insight-text')
+        };
+
+        let chartInstance = null;
+
+        // Initialize Chart
+        function initChart() {
+            const ctx = document.getElementById('eoqChart').getContext('2d');
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [], // Calculated dynamically
+                    datasets: [
+                        {
+                            label: 'Holding Cost',
+                            data: [],
+                            borderColor: '#34d399', // Emerald 400
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            pointRadius: 0,
+                            tension: 0
+                        },
+                        {
+                            label: 'Ordering Cost',
+                            data: [],
+                            borderColor: '#fb923c', // Orange 400
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            pointRadius: 0,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Total Cost',
+                            data: [],
+                            borderColor: '#1e293b', // Slate 800
+                            borderWidth: 3,
+                            pointRadius: 0,
+                            tension: 0.4,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                title: (context) => `Order Quantity: ${context[0].label}`,
+                                label: (context) => `${context.dataset.label}: $${context.raw.toFixed(2)}`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: { display: true, text: 'Order Quantity (Units)' },
+                            grid: { display: false }
+                        },
+                        y: {
+                            title: { display: true, text: 'Annual Cost ($)' },
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function calculateEOQ(D, S, H) {
+            return Math.sqrt((2 * D * S) / H);
+        }
+
+        function updateCalculation() {
+            const D = parseFloat(inputs.d.value);
+            const S = parseFloat(inputs.s.value);
+            const H = parseFloat(inputs.h.value);
+
+            // Update display values
+            displays.d.innerText = D;
+            displays.s.innerText = S;
+            displays.h.innerText = H.toFixed(2);
+
+            // Calculate EOQ
+            const eoq = calculateEOQ(D, S, H);
+            const totalCost = (D / eoq) * S + (eoq / 2) * H;
+            const ordersPerYear = D / eoq;
+
+            // Update Results UI
+            displays.eoq.innerText = Math.round(eoq);
+            displays.cost.innerText = totalCost.toFixed(2);
+            displays.orders.innerText = `${ordersPerYear.toFixed(1)} orders placed per year`;
+
+            // Update Insights
+            if(H > S) {
+                displays.insight.innerText = "High Holding costs are pushing your EOQ down. It's cheaper to order small batches frequently than to store items.";
+            } else if (S > H * 20) {
+                 displays.insight.innerText = "High Ordering costs are pushing your EOQ up. It's better to place a few massive orders to avoid shipping fees.";
+            } else {
+                 displays.insight.innerText = "Balanced scenario. The lowest point of the black curve represents your most efficient order size.";
+            }
+
+            updateChart(D, S, H, eoq);
+        }
+
+        function updateChart(D, S, H, eoq) {
+            if (!chartInstance) return;
+
+            const labels = [];
+            const holdingData = [];
+            const orderingData = [];
+            const totalData = [];
+
+            // Determine X-axis range (from ~10% of EOQ to ~200% of EOQ)
+            const startQ = Math.max(10, Math.floor(eoq * 0.2));
+            const endQ = Math.ceil(eoq * 2.5);
+            const step = Math.max(1, Math.floor((endQ - startQ) / 50)); // Generate ~50 points
+
+            for (let q = startQ; q <= endQ; q += step) {
+                labels.push(q);
+                
+                const hCost = (q / 2) * H;
+                const sCost = (D / q) * S;
+                const tCost = hCost + sCost;
+
+                holdingData.push(hCost);
+                orderingData.push(sCost);
+                totalData.push(tCost);
+            }
+
+            chartInstance.data.labels = labels;
+            chartInstance.data.datasets[0].data = holdingData;
+            chartInstance.data.datasets[1].data = orderingData;
+            chartInstance.data.datasets[2].data = totalData;
+
+            // Highlight EOQ point via annotation or just centering (chart logic handles visual curve)
+            chartInstance.update();
+        }
+
+        function setScenario(d, s, h) {
+            inputs.d.value = d;
+            inputs.s.value = s;
+            inputs.h.value = h;
+            updateCalculation();
+        }
+
+        // --- Event Listeners ---
+        inputs.d.addEventListener('input', updateCalculation);
+        inputs.s.addEventListener('input', updateCalculation);
+        inputs.h.addEventListener('input', updateCalculation);
+
+        // --- Initialization ---
+        window.addEventListener('DOMContentLoaded', () => {
+            initChart();
+            // Start at intro
+            goToSection('intro');
+        });
+
+    </script>
+</body>
+</html>
